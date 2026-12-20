@@ -2,6 +2,7 @@ module tb_processor();
 
     logic clk;
     logic rst;
+    int   stall_count = 0;
 
     always begin
         clk = 1; #5;
@@ -13,6 +14,12 @@ module tb_processor();
         .reset(rst)
     );
 
+    // Load-Use stall'ın gerçekten tetiklendiğini say
+    always @(posedge clk) begin
+        if (!rst && dut.dp.u_hazard.lwStall)
+            stall_count++;
+    end
+
     initial begin
         $dumpfile("dump.vcd");
         $dumpvars(0, tb_processor);
@@ -22,9 +29,10 @@ module tb_processor();
         #1;
         rst = 0;
 
-        // 9 instruction var, her biri 1 clock cycle - bol pay birakalim
-        #100;
+        // 19 komut + stall + branch flush + pipeline dolumu için yeterli süre
+        #350;
 
+        // --- ESKİ TESTLER ---
         if (dut.dp.a_register.registerFile[1] !== 32'd5)
             $display("BASARISIZ: x1 = %0d, beklenen 5", dut.dp.a_register.registerFile[1]);
         else
@@ -59,6 +67,37 @@ module tb_processor();
             $display("BASARISIZ: x7 = %0d, beklenen 42 (beq sonrasi devam)", dut.dp.a_register.registerFile[7]);
         else
             $display("GECTI: x7 = %0d", dut.dp.a_register.registerFile[7]);
+
+        // --- YENİ STRESS TESTLERİ ---
+        if (dut.dp.a_register.registerFile[9] !== 32'd11 || stall_count < 1)
+            $display("BASARISIZ: Load-Use Stall (x9 = %0d, beklenen 11 | stall_count = %0d)", dut.dp.a_register.registerFile[9], stall_count);
+        else
+            $display("GECTI: Load-Use Stall (x9 = %0d, stall_count = %0d)", dut.dp.a_register.registerFile[9], stall_count);
+
+        if (dut.dp.a_register.registerFile[11] !== 32'd40)
+            $display("BASARISIZ: Double Hazard (x11 = %0d, beklenen 40)", dut.dp.a_register.registerFile[11]);
+        else
+            $display("GECTI: Double Hazard (x11 = %0d)", dut.dp.a_register.registerFile[11]);
+
+        if (dut.dp.a_register.registerFile[12] !== 32'd3)
+            $display("BASARISIZ: x0 Korumasi (x12 = %0d, beklenen 3)", dut.dp.a_register.registerFile[12]);
+        else
+            $display("GECTI: x0 Korumasi (x12 = %0d)", dut.dp.a_register.registerFile[12]);
+
+        if (dut.dp.a_register.registerFile[13] !== 32'd7)
+            $display("BASARISIZ: OR (x13 = %0d, beklenen 7)", dut.dp.a_register.registerFile[13]);
+        else
+            $display("GECTI: OR (x13 = %0d)", dut.dp.a_register.registerFile[13]);
+
+        if (dut.dp.a_register.registerFile[14] !== 32'd1)
+            $display("BASARISIZ: AND (x14 = %0d, beklenen 1)", dut.dp.a_register.registerFile[14]);
+        else
+            $display("GECTI: AND (x14 = %0d)", dut.dp.a_register.registerFile[14]);
+
+        if (dut.dp.a_register.registerFile[15] !== 32'd1)
+            $display("BASARISIZ: SLT (x15 = %0d, beklenen 1)", dut.dp.a_register.registerFile[15]);
+        else
+            $display("GECTI: SLT (x15 = %0d)", dut.dp.a_register.registerFile[15]);
 
         $finish;
     end

@@ -1,50 +1,41 @@
 module processor(
-
-input logic clk,
-input logic reset
-
-
+    input logic clk,
+    input logic reset
 );
-    logic [31:0] instruction;
-    logic zero;
-
-    logic [1:0]  immSrc;
-    logic [2:0]  aluControl;
-    logic  aluSrc;      
-    logic  pcSrc;
-    logic  regWrite;
-    logic  memWrite;
-    logic  resultSrc;
+    logic [31:0] instrD;
+    logic [1:0]  immSrcD;
+    logic [2:0]  aluControlD;
+    logic        aluSrcD;
+    logic        branchD;
+    logic        regWriteD;
+    logic        memWriteD;
+    logic        resultSrcD;
 
     controlunit cu (
-        .op(instruction[6:0]),
-        .funct3(instruction[14:12]),
-        .op5(instruction[5]),
-        .funct7(instruction[30]),
-        .zero(zero),
-        
-        .pcSrc(pcSrc),
-        .resultSrc(resultSrc),
-        .memWrite(memWrite),
-        .aluControl(aluControl),
-        .aluSrc(aluSrc),
-        .immSrc(immSrc),
-        .regWrite(regWrite)
+        .op(instrD[6:0]),
+        .funct3(instrD[14:12]),
+        .op5(instrD[5]),
+        .funct7(instrD[30]),
+
+        .branch(branchD),
+        .resultSrc(resultSrcD),
+        .memWrite(memWriteD),
+        .aluControl(aluControlD),
+        .aluSrc(aluSrcD),
+        .immSrc(immSrcD),
+        .regWrite(regWriteD)
     );
 
     datapath dp (
         .clk(clk),
         .reset(reset),
-        .immSrc(immSrc),
-        .aluControl(aluControl),
-        .aluSrc(aluSrc),
-        .pcSrc(pcSrc),
-        .regWrite(regWrite),
-        .memWrite(memWrite),
-        .resultSrc(resultSrc),
-        
-        .instruction(instruction), 
-        .zero(zero)                
+        .immSrcD(immSrcD),
+        .aluControlD(aluControlD),
+        .aluSrcD(aluSrcD),
+        .branchD(branchD),
+        .regWriteD(regWriteD),
+        .memWriteD(memWriteD),
+        .resultSrcD(resultSrcD),
+        .instrD(instrD)
     );
-
 endmodule

@@ -3,9 +3,8 @@ module controlunit(
     input  logic [2:0] funct3,
     input  logic       op5,
     input  logic       funct7,
-    input  logic       zero,
 
-    output logic       pcSrc,
+    output logic       branch,      
     output logic       resultSrc,
     output logic       memWrite,
     output logic [2:0] aluControl,
@@ -13,9 +12,7 @@ module controlunit(
     output logic [1:0] immSrc,
     output logic       regWrite
 );
-
     logic [1:0] aluOp;
-    logic       branch;
 
     main_decoder md (
         .op(op),
@@ -35,11 +32,4 @@ module controlunit(
         .funct7(funct7),
         .aluControl(aluControl)
     );
-
-    pcSrcBranch psb (
-        .zero(zero),
-        .branch(branch),
-        .pcSrc(pcSrc)
-    );
-
 endmodule
